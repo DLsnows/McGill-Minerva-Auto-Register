@@ -1,0 +1,41 @@
+name: PR Agent (Claude Haiku 5.5)
+
+# 交叉验证用的第二个 pr-agent：Claude Haiku 5.5（effort xhigh），与 pr-agent.yml 的 DeepSeek 那一路互相印证，维护者决定加的。
+# 走本仓的仓库级 secret CLAUDE_API_KEY_FOR_PR_REVIEW（Claude API key），按量计费。所有 base 的 PR 都跑（含 base 为 feat/** 的子 PR），
+# PR 每次 push 都重跑；draft / fork / bot 与晋升 PR 由中央 workflow 跳过。只发评论：不是必需检查，不进合并判据，也不要加进必需检查。
+# 检查名是 `pr-agent-claude / pr-agent`，与 pr-agent.yml 的 `pr-agent / pr-agent` 不同名。
+# describe: false：只评审，不往 PR 正文里追加生成的段落。review_labels: false：不打 Review effort / Possible security concern 标签，
+# 标签交给 DeepSeek 那一路。两路都用 `github-actions` 身份发评论，所以在 secondary_on_bases 列的 base（dev）上，
+# pr-agent.yml（DeepSeek）做主评审，这一路做副评审。
+# persistent_comments: false：持久模式会改「最新一条带 pr-agent 标记的评论」，不管是哪一路写的，每次 push 也会原地改写；
+# 这里每次 push 发新评论，两路互不覆盖。
+# 触发器不写 `branches:`，让所有 base 都能触发；pr-agent.yml 仍只在 PR → dev 上跑。
+# 引用 `@v1` 与 pr-agent.yml 一致（scripts/ci/validate-workflows.mjs 只接受 `@v1`）；
+# reasoning_effort: xhigh 需要中央 workflow v1.3.4 及以上。
+# 需要 secret：CLAUDE_API_KEY_FOR_PR_REVIEW。
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+jobs:
+  pr-agent-claude:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@v1
+    with:
+      provider: anthropic
+      reasoning_effort: xhigh
+      base_branches: '["*"]'
+      secondary_on_bases: '["dev"]'
+      describe: false
+      review_labels: false
+      persistent_comments: false
+      # 与 pr-agent.yml 保持一致。
+      ignore_globs: '["package-lock.json", "**/package-lock.json", "docs/superpowers/**", "docs/plans/**"]'
+    secrets:
+      api_key: ${{ secrets.CLAUDE_API_KEY_FOR_PR_REVIEW }}
