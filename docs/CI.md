@@ -46,7 +46,7 @@
 ## 本地怎么跑
 
 ```powershell
-$env:npm_config_cache = "C:\Users\lenovo\deepseekHarness\Auto-Register\.npm-cache"   # 或你本机的 npm 缓存
+$env:npm_config_cache = "<仓库根目录>\.npm-cache"   # 或你本机的 npm 缓存
 
 npm run gates                 # lint → typecheck → prettier(changed) → test → build:web
 npm run gates -- --e2e        # 再加上 e2e（需要先 npm run e2e:install）

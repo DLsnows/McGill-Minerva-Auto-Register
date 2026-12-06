@@ -1,7 +1,7 @@
 # F · 前端健壮性与测试缺口 — 对抗性验证后报告
 
 > 验证者：对抗性审计（独立打开每一条发现引用的文件/行号复核）
-> 目标仓库（只读，未改动任何文件）：`C:/Users/lenovo/deepseekHarness/Auto-Register/wt/audit`
+> 目标仓库（只读，未改动任何文件）：`<仓库根目录>/wt/audit`
 > 原始报告：`audit-findings/F-frontend-tests.md`（10 条发现）
 
 ## 验证方法

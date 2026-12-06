@@ -1,7 +1,7 @@
 # D · 启动与状态转换流程（添加课程 → 开始轮询）— 对抗性验证后报告
 
 > 验证者：对抗性审计（独立打开每一条发现引用的文件/行号复核，逐跳追踪调用路径）
-> 目标仓库（只读，未改动任何文件）：`C:/Users/lenovo/deepseekHarness/Auto-Register/wt/audit`（`git status --porcelain` 为空）
+> 目标仓库（只读，未改动任何文件）：`<仓库根目录>/wt/audit`（`git status --porcelain` 为空）
 > 原始报告：`audit-findings/D-start-flow.md`（7 条发现）
 
 ## 验证方法
