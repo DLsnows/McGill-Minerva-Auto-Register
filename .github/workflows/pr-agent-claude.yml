@@ -1,6 +1,7 @@
 name: PR Agent (Claude Haiku 5.5)
 
 # 交叉验证用的第二个 pr-agent：Claude Haiku 5.5（effort xhigh），与 pr-agent.yml 的 DeepSeek 那一路互相印证，维护者决定加的。
+# 模型由中央 workflow 按 provider 决定（现为 Claude Haiku 5.5）。
 # 走本仓的仓库级 secret CLAUDE_API_KEY_FOR_PR_REVIEW（Claude API key），按量计费。所有 base 的 PR 都跑（含 base 为 feat/** 的子 PR），
 # PR 每次 push 都重跑；draft / fork / bot 与晋升 PR 由中央 workflow 跳过。只发评论：不是必需检查，不进合并判据，也不要加进必需检查。
 # 检查名是 `pr-agent-claude / pr-agent`，与 pr-agent.yml 的 `pr-agent / pr-agent` 不同名。

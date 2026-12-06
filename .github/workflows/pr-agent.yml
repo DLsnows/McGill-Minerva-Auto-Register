@@ -4,7 +4,7 @@ name: PR Agent (DeepSeek V4.1 Flash)
 # 只在 PR → dev 上跑（用户 2026-10-18 裁定），PR 每次 push 都重跑；
 # draft / fork / bot 由中央 workflow 跳过。
 # 模型、上限、超时、锁定的 pr-agent 镜像都在 Synchain-oss/ci-workflows 的 pr-agent.yml 里统一维护；
-# 这里只放本仓专属的 ignore 列表。
+# 这里只放本仓专属的 ignore 列表，外加 persistent_comments: false。
 
 on:
   pull_request:
@@ -22,6 +22,9 @@ jobs:
     uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@v1
     with:
       provider: opencode-go
+      # 同一个 PR 上还有 pr-agent-claude 那一路。持久模式会改「最新一条带 pr-agent 标记的评论」，不管是哪一路写的，
+      # 所以主评审这一路也要每次推送发新评论，否则会把 Claude 那一路的评论盖掉。
+      persistent_comments: false
       ignore_globs: '["package-lock.json", "**/package-lock.json", "docs/superpowers/**", "docs/plans/**"]'
     secrets:
       api_key: ${{ secrets.OPENCODE_GO_API_KEY_FOR_REVIEW }}
