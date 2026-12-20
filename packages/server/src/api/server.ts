@@ -486,7 +486,7 @@ export function buildServer(
   app.get('/api/targets', () => deps.store.listTargets());
   app.post('/api/targets', (req, reply) => {
     const parsed = targetSchema.safeParse(req.body);
-    if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.code(400).send({ error: z.flattenError(parsed.error) });
     // New targets default to 'watching' (store.addTarget). Give them a first
     // poll time right away: without it `nextPollAt` stays undefined and the
     // target is only picked up by the next tick, and there is no `watching`
@@ -504,7 +504,7 @@ export function buildServer(
   });
   app.patch('/api/targets/:id', (req, reply) => {
     const parsed = targetPatchSchema.safeParse(req.body);
-    if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.code(400).send({ error: z.flattenError(parsed.error) });
     const { id } = req.params as { id: string };
     // Read the prior state before any gate: the edit-recovery block below needs it,
     // and a refused request must not have touched anything.
@@ -611,7 +611,7 @@ export function buildServer(
   app.get('/api/settings', () => deps.store.getSettings());
   app.put('/api/settings', async (req, reply) => {
     const parsed = settingsSchema.safeParse(req.body);
-    if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.code(400).send({ error: z.flattenError(parsed.error) });
     // Compare against the current values first: the UI saves the whole settings
     // object, so the cadence fields are always present even when unchanged. Only
     // reschedule when a value actually changed, otherwise an unrelated save (e.g.
