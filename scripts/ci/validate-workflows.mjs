@@ -206,16 +206,21 @@ function validateDependabotGateAgreement(dependabotDoc, branchGateDoc) {
   // skipped — validating clean while re-introducing exactly the failure this guard exists to
   // prevent: the branch gate only admits `dependabot/*` into `dev`, so dependency PRs opened
   // against any other branch are born red.
+  //
+  // One exception: an entry without `target-branch` is the only way to configure *security*
+  // updates, which Dependabot always opens against the default branch. It is accepted only
+  // with `open-pull-requests-limit: 0`, so it can never open a version update there.
   let allTargetDev = entries.length > 0;
   for (const [i, entry] of entries.entries()) {
     const ecosystem = entry?.['package-ecosystem'] ?? 'unknown';
     const target = entry?.['target-branch'];
+    if (target === undefined && entry?.['open-pull-requests-limit'] === 0) continue;
     const ok = target === 'dev';
     allTargetDev &&= ok;
     check(
       ok,
       `${label} (${ecosystem} entry #${i + 1})`,
-      `every Dependabot update entry must pin \`target-branch: dev\` (got ${target === undefined ? 'nothing — Dependabot would use the default branch `prod`' : `\`${target}\``}); the branch gate only admits \`dependabot/*\` into \`dev\`, so PRs opened against any other branch are guaranteed to fail it`,
+      `every Dependabot update entry must pin \`target-branch: dev\`, or set \`open-pull-requests-limit: 0\` and no target if it only configures security updates (got ${target === undefined ? 'nothing — Dependabot would use the default branch `prod`' : `\`${target}\``}); the branch gate only admits \`dependabot/*\` into \`dev\`, so PRs opened against any other branch are guaranteed to fail it`,
     );
   }
 
