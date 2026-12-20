@@ -26,7 +26,16 @@ export default tseslint.config(
     files: ['packages/web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     languageOptions: { globals: { ...globals.browser } },
-    rules: { ...reactHooks.configs.recommended.rules },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      // New in eslint-plugin-react-hooks 7, and written for the React Compiler, which
+      // this app does not use. They flag 12 places that are deliberate and covered by
+      // tests (the "latest value" refs, fetch-on-mount, the cooldown clock). Turning one
+      // on means reworking those components, so do it in its own change.
+      'react-hooks/purity': 'off',
+      'react-hooks/refs': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
   {
     // Node-side helper scripts (CI gates, e2e runner + fake backend, Lighthouse audit).
