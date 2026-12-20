@@ -258,7 +258,9 @@ npx playwright install chromium
 ```
 
 (Si vous avez exécuté `npm install` mais sauté le téléchargement du navigateur
-Playwright, c'est la cause la plus fréquente.)
+Playwright, c'est la cause la plus fréquente. Chaque version de Playwright a besoin
+de son propre Chromium : relancez la commande si le problème apparaît après une mise
+à jour de l'application.)
 
 ## Développement
 

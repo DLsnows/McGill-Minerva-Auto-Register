@@ -193,7 +193,8 @@ npm run serve
 npx playwright install chromium
 ```
 
-(如果你跑了 `npm install` 但跳过了 Playwright 的浏览器下载,这是最常见的原因。)
+(如果你跑了 `npm install` 但跳过了 Playwright 的浏览器下载,这是最常见的原因。
+每个 Playwright 版本都要配自己的 Chromium,所以更新应用之后出现这个问题,再跑一次即可。)
 
 ## 开发
 
