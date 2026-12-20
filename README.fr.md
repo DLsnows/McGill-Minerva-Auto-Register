@@ -139,7 +139,7 @@ connectez-vous, ajoutez vos cours, et appuyez sur **Start all**.
 
 ## Prérequis
 
-- **Node.js 22+** — installe aussi `npm`. Pas encore Node ? Téléchargez
+- **Node.js 22.12+** — installe aussi `npm`. Pas encore Node ? Téléchargez
   l'installateur LTS depuis le site officiel : **https://nodejs.org**. (Sans Node
   installé, les commandes `npm` / `npx` ci-dessous n'existent pas.)
 - Le navigateur Chromium de Playwright (téléchargement unique — voir Installation).

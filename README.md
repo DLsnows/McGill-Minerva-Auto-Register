@@ -121,7 +121,7 @@ course(s), and press **Start all**.
 
 ## Requirements
 
-- **Node.js 22+** — this also installs `npm`. Don't have Node yet? Download the
+- **Node.js 22.12+** — this also installs `npm`. Don't have Node yet? Download the
   LTS installer from the official site: **https://nodejs.org**. (Without Node
   installed, the `npm` / `npx` commands below won't exist.)
 - Playwright's Chromium browser (a one-time download — see Install).

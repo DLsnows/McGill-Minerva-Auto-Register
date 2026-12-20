@@ -18,7 +18,7 @@
     "@fastify/websocket": "^11.3.8",
     "cheerio": "^1.0.0",
     "fastify": "^5.12.9",
-    "node-notifier": "^10.0.1",
+    "node-notifier": "^11.0.0",
     "nodemailer": "^10.6.6",
     "playwright": "^1.66.0",
     "zod": "^4.6.7"

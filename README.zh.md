@@ -102,7 +102,7 @@ npm run serve                     # 启动应用
 
 ## 环境要求
 
-- **Node.js 22+** —— 它会顺带装上 `npm`。还没装 Node?去官网下载 LTS 安装包:
+- **Node.js 22.12+** —— 它会顺带装上 `npm`。还没装 Node?去官网下载 LTS 安装包:
   **[https://nodejs.org](https://nodejs.org)**。(没装 Node 的话,下面的 `npm` / `npx` 命令都不存在。)
 - Playwright 的 Chromium 浏览器(一次性下载 —— 见安装)。
 
