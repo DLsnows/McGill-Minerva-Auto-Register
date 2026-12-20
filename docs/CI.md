@@ -371,7 +371,7 @@ esac
   「替换表达式」其实什么都没替换，测试会假绿；改了 `env` 的键名会被这一断言当场逮住。
 - `scripts/ci/validate-workflows.mjs` —— 静态断言：只要 `dependabot.yml` 的 `target-branch` 是 `dev`，
   `branch-gate.yml` 就必须出现 `dependabot/*`；没有 `target-branch` 的条目必须写
-  `open-pull-requests-limit: 0`（只管安全更新）。
+  `open-pull-requests-limit: 0`（只管安全更新）。这条例外由 `scripts/ci/validate-workflows.test.mjs` 守着。
 
 ## 故障排查
 

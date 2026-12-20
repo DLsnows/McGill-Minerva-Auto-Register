@@ -9,14 +9,17 @@
  * js-yaml (a transitive dependency, already present) is used in its default schema, so
  * `on:` stays the string `on` instead of being coerced to a boolean by YAML 1.1 rules.
  *
- * Usage: node scripts/ci/validate-workflows.mjs
+ * Usage: node scripts/ci/validate-workflows.mjs [--repo <dir>]
+ * `--repo` checks another checkout; `validate-workflows.test.mjs` uses it.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { load } from 'js-yaml';
 
-const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const { values: args } = parseArgs({ options: { repo: { type: 'string' } } });
+const REPO_ROOT = args.repo ? `${args.repo}/` : fileURLToPath(new URL('../../', import.meta.url));
 const WORKFLOW_DIR = `${REPO_ROOT}.github/workflows`;
 const DEPENDABOT = `${REPO_ROOT}.github/dependabot.yml`;
 
