@@ -130,6 +130,32 @@ describe('API', () => {
     expect(r.statusCode).toBe(400);
   });
 
+  it('explains a 400 as { formErrors, fieldErrors }', async () => {
+    const missing = await app.inject({
+      method: 'POST',
+      url: '/api/targets',
+      payload: { ...validTarget, term: '', mode: 'other' },
+    });
+    expect(missing.statusCode).toBe(400);
+    const body = missing.json() as {
+      error: { formErrors: string[]; fieldErrors: Record<string, string[]> };
+    };
+    expect(body.error.formErrors).toEqual([]);
+    expect(Object.keys(body.error.fieldErrors).sort()).toEqual(['mode', 'term']);
+
+    // PATCH is strict: an unknown key belongs to the whole body, not to a field.
+    const unknownKey = await app.inject({
+      method: 'PATCH',
+      url: '/api/targets/whatever',
+      payload: { nope: 1 },
+    });
+    expect(unknownKey.statusCode).toBe(400);
+    const strict = unknownKey.json() as typeof body;
+    expect(strict.error.formErrors).toHaveLength(1);
+    expect(strict.error.formErrors[0]).toContain('nope');
+    expect(strict.error.fieldErrors).toEqual({});
+  });
+
   it('gets and updates settings (the email channel is forced off)', async () => {
     const put = await app.inject({
       method: 'PUT',
@@ -203,6 +229,22 @@ describe('API', () => {
     const get = await app.inject({ method: 'GET', url: '/api/settings' });
     expect(get.json().opPauseMs).toBe(3000);
     expect(get.json().opJitterMs).toBe(1000);
+  });
+
+  it('rejects a number that overflows to Infinity', async () => {
+    // `JSON.parse('1e999')` is Infinity. It passes a lone `.min()`, and would then be
+    // persisted as `null`, so fields without an upper bound need the schema to refuse it.
+    for (const key of ['pollIntervalMinutes', 'jitterMinutes', 'queryBudget', 'registerBudget']) {
+      const r = await app.inject({
+        method: 'PUT',
+        url: '/api/settings',
+        headers: { 'content-type': 'application/json' },
+        payload: `{"${key}":1e999}`,
+      });
+      expect(r.statusCode, key).toBe(400);
+    }
+    const get = await app.inject({ method: 'GET', url: '/api/settings' });
+    expect(get.json().pollIntervalMinutes).toBe(30);
   });
 
   it('accepts the boundary operation-speed values', async () => {

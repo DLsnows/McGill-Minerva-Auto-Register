@@ -32,6 +32,29 @@ describe('i18n', () => {
     expect(i18n.t('ticker.minSuffix', { j: 3 })).toBe('± 3 min');
   });
 
+  it('renders every key of every language as written, with its placeholders filled in', () => {
+    // Walks the whole dictionaries rather than a hand-picked list, so an i18next upgrade
+    // that changes lookup, plural handling or escaping cannot slip past unnoticed. The
+    // `<&>` sample also proves that interpolated values are not HTML-escaped.
+    const leaves = (node: object, prefix = ''): [string, string][] =>
+      Object.entries(node).flatMap(([k, v]): [string, string][] =>
+        typeof v === 'string' ? [[prefix + k, v]] : leaves(v as object, `${prefix}${k}.`),
+      );
+    const sample = (name: string) => (name === 'count' ? 3 : '<&>');
+
+    for (const lng of LANGS) {
+      void i18n.changeLanguage(lng);
+      const entries = leaves(i18n.getResourceBundle(lng, 'translation') as object);
+      expect(entries.length).toBeGreaterThan(100);
+      for (const [key, text] of entries) {
+        const names = [...text.matchAll(/{{\s*(\w+)\s*}}/g)].map((m) => m[1]);
+        const vars = Object.fromEntries(names.map((n) => [n, sample(n)]));
+        const expected = text.replace(/{{\s*(\w+)\s*}}/g, (_, n: string) => String(sample(n)));
+        expect(i18n.t(key, vars), `${lng} → ${key}`).toBe(expected);
+      }
+    }
+  });
+
   it('translates every keep-awake key in all three languages', () => {
     // The keep-awake switch must be explained identically well in zh/en/fr —
     // a missing key would silently fall back to English.

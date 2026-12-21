@@ -9,14 +9,17 @@
  * js-yaml (a transitive dependency, already present) is used in its default schema, so
  * `on:` stays the string `on` instead of being coerced to a boolean by YAML 1.1 rules.
  *
- * Usage: node scripts/ci/validate-workflows.mjs
+ * Usage: node scripts/ci/validate-workflows.mjs [--repo <dir>]
+ * `--repo` checks another checkout; `validate-workflows.test.mjs` uses it.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { load } from 'js-yaml';
 
-const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const { values: args } = parseArgs({ options: { repo: { type: 'string' } } });
+const REPO_ROOT = args.repo ? `${args.repo}/` : fileURLToPath(new URL('../../', import.meta.url));
 const WORKFLOW_DIR = `${REPO_ROOT}.github/workflows`;
 const DEPENDABOT = `${REPO_ROOT}.github/dependabot.yml`;
 
@@ -206,16 +209,21 @@ function validateDependabotGateAgreement(dependabotDoc, branchGateDoc) {
   // skipped — validating clean while re-introducing exactly the failure this guard exists to
   // prevent: the branch gate only admits `dependabot/*` into `dev`, so dependency PRs opened
   // against any other branch are born red.
+  //
+  // One exception: an entry without `target-branch` is the only way to configure *security*
+  // updates, which Dependabot always opens against the default branch. It is accepted only
+  // with `open-pull-requests-limit: 0`, so it can never open a version update there.
   let allTargetDev = entries.length > 0;
   for (const [i, entry] of entries.entries()) {
     const ecosystem = entry?.['package-ecosystem'] ?? 'unknown';
     const target = entry?.['target-branch'];
+    if (target === undefined && entry?.['open-pull-requests-limit'] === 0) continue;
     const ok = target === 'dev';
     allTargetDev &&= ok;
     check(
       ok,
       `${label} (${ecosystem} entry #${i + 1})`,
-      `every Dependabot update entry must pin \`target-branch: dev\` (got ${target === undefined ? 'nothing — Dependabot would use the default branch `prod`' : `\`${target}\``}); the branch gate only admits \`dependabot/*\` into \`dev\`, so PRs opened against any other branch are guaranteed to fail it`,
+      `every Dependabot update entry must pin \`target-branch: dev\`, or set \`open-pull-requests-limit: 0\` and no target if it only configures security updates (got ${target === undefined ? 'nothing — Dependabot would use the default branch `prod`' : `\`${target}\``}); the branch gate only admits \`dependabot/*\` into \`dev\`, so PRs opened against any other branch are guaranteed to fail it`,
     );
   }
 

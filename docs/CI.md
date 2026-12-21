@@ -329,6 +329,21 @@ commit 前缀 `build(deps)`。
 - **major 一律单独成 PR**（groups 只收 `update-types: [minor, patch]`）。
 - `@types/*` 的 major 更新被 ignore（DefinitelyTyped 的 major 跟随上游库发布，噪音大于价值）。
 
+**安全更新不走上面这套规则。** Dependabot 的安全更新只会开到默认分支（`prod`），并且忽略带
+`target-branch` 的条目里的全部选项。它们在 `prod` 上必然被 branch gate 拒绝，这是有意的。
+所以配置里有第二个 npm 条目，没有 `target-branch`，专门管安全更新：
+
+- 所有安全更新合成一个 PR，不再一条告警一个。
+- `open-pull-requests-limit: 0` 保证它不会对 `prod` 开版本更新（安全更新不受这个上限约束）。
+
+处理办法：不要合并那个 PR，在 `feat/*` 分支里做同样的升级，合进 `dev`。`prod` 晋升后
+Dependabot 会自己关掉它。`dependabot.yml` 只从默认分支读取，改动也要等晋升到 `prod` 才生效。
+
+**根 `overrides` 不要写死版本号。** 父包的范围已经包含修复版时，直接更新锁文件
+（`npm update <包名>`），不需要 override。写死之后 Dependabot 只会改 `package.json` 里的数字，
+不会重算锁文件，PR 是绿的，装的仍是旧版。现在只剩一条 `css-what: ^8.1.0`：修复版超出了 cheerio
+声明的范围，只能这样引入；等 cheerio 自己升到 css-what 8 就删掉。
+
 因为目标是 `dev`，这些 PR 会走 `ci.yml` + branch gate；三个 AI 评审（`claude-review.yml`、`pr-agent.yml`、`pr-agent-claude.yml`）
 由中央 workflow 直接跳过 bot 发起的 PR（不再需要 `allowed_bots`，也不会再因 bot 触发而红叉）。
 
@@ -355,7 +370,8 @@ esac
   `${{ ... }}` 表达式）：`run:` 里只有 `$BASE` 这类变量名，表达式在 `env:` 里，只读 `run:` 的话
   「替换表达式」其实什么都没替换，测试会假绿；改了 `env` 的键名会被这一断言当场逮住。
 - `scripts/ci/validate-workflows.mjs` —— 静态断言：只要 `dependabot.yml` 的 `target-branch` 是 `dev`，
-  `branch-gate.yml` 就必须出现 `dependabot/*`。
+  `branch-gate.yml` 就必须出现 `dependabot/*`；没有 `target-branch` 的条目必须写
+  `open-pull-requests-limit: 0`（只管安全更新）。这条例外由 `scripts/ci/validate-workflows.test.mjs` 守着。
 
 ## 故障排查
 
@@ -371,4 +387,4 @@ esac
 | Lighthouse 报 `Chrome` 找不到                                      | CI 用 `ubuntu-latest`（自带 Chrome）；本地用 `LH_CHROME_PATH` / `CHROME_PATH` 指定                       |
 | Lighthouse 某路由显示「report 已写出但退出码非 0」                 | chrome-launcher 清理临时 profile 的竞态（Windows 常见）。报告仍然有效，评论里会标注降级                  |
 | 想重跑 Lighthouse / e2e                                            | 它们只在 `opened` 触发 → 开新 PR，或本地 `npm run lighthouse` / `npm run e2e`                            |
-| 依赖 PR 会不会被 gate 拦下                                         | 不会：`dependabot/*` → `dev` 已放行（见「Dependabot」一节）；`dependabot/*` → `prod` 仍拒绝              |
+| 依赖 PR 会不会被 gate 拦下                                         | 版本更新不会：`dependabot/*` → `dev` 已放行。安全更新会：它们只能开到 `prod`（见「Dependabot」一节）     |

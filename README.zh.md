@@ -102,7 +102,7 @@ npm run serve                     # 启动应用
 
 ## 环境要求
 
-- **Node.js 22+** —— 它会顺带装上 `npm`。还没装 Node?去官网下载 LTS 安装包:
+- **Node.js 22.12+** —— 它会顺带装上 `npm`。还没装 Node?去官网下载 LTS 安装包:
   **[https://nodejs.org](https://nodejs.org)**。(没装 Node 的话,下面的 `npm` / `npx` 命令都不存在。)
 - Playwright 的 Chromium 浏览器(一次性下载 —— 见安装)。
 
@@ -193,7 +193,8 @@ npm run serve
 npx playwright install chromium
 ```
 
-(如果你跑了 `npm install` 但跳过了 Playwright 的浏览器下载,这是最常见的原因。)
+(如果你跑了 `npm install` 但跳过了 Playwright 的浏览器下载,这是最常见的原因。
+每个 Playwright 版本都要配自己的 Chromium,所以更新应用之后出现这个问题,再跑一次即可。)
 
 ## 开发
 

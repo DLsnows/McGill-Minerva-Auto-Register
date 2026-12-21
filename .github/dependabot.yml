@@ -1,12 +1,16 @@
 version: 2
 
 updates:
+  # Version updates.
   - package-ecosystem: npm
     directory: /
     # Dependency PRs target the integration branch, never the default branch (`prod`).
     # `prod` only ever receives promotions from `staging`/`dev` (enforced by branch-gate.yml),
     # so Dependabot PRs against it would sit unmergeable — and, before ci.yml existed, they
     # ran no CI at all.
+    #
+    # `target-branch` works for version updates only. Security updates always go to the
+    # default branch and ignore this whole entry; see the second one below.
     target-branch: dev
     schedule:
       interval: weekly
@@ -29,3 +33,20 @@ updates:
       # still arrive, just one PR each.
       - dependency-name: '@types/*'
         update-types: ['version-update:semver-major']
+
+  # Security updates. They land on `prod`, where branch-gate.yml rejects them by design, so
+  # they are a to-do list rather than something to merge: bring the fix into `dev`, and
+  # Dependabot closes its PR once `prod` has it (docs/CI.md). Grouping makes that one PR
+  # instead of one per advisory.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # No version updates against `prod`. Security updates are not subject to this limit.
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: build(deps)
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ['*']
