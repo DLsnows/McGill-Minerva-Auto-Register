@@ -58,6 +58,14 @@ npm run build:web
 - 描述必须写：改了什么、为什么、本地门禁结果、风险与回滚、reviewer 重点。
 - 合并前必须处理完 PR 上的**所有**评论（含机器人），逐条回复处置结论。
 
+## 标签
+
+词表的唯一真源是 [.github/labels.json](./.github/labels.json)，各标签的判据见[组织标签标准](https://github.com/Synchain-oss/ci-workflows/blob/main/labels/README.md)。不要在 GitHub 上临时新建词表外的标签。
+
+- agent 开 issue：恰好一个 `type/` 加一个 `prio/`，不打 `status/needs-triage`（它只由 issue 模板自动打）。
+- 评审里留到以后做的意见，开 issue 时另加 `source/review`。
+- PR 同样恰好一个 `type/` 加一个 `prio/`，有关联 issue 时沿用它的。
+
 ## 产品约定
 
 - 本工具复用用户已登录的 Minerva 浏览器会话，是**单用户本地应用**。

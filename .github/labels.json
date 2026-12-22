@@ -1,0 +1,174 @@
+{
+  "labels": [
+    {
+      "name": "type/bug",
+      "color": "d73a4a",
+      "description": "缺陷：显示或行为是错的，哪怕错在界面上、文案上（没翻译、读屏读不出按钮名都算） · Something is broken"
+    },
+    {
+      "name": "type/feature",
+      "color": "1d76db",
+      "description": "新功能：现在没有的能力 · New feature or request"
+    },
+    {
+      "name": "type/ux",
+      "color": "a371f7",
+      "description": "体验提升：行为是对的，但不好用、不好懂、不好看；不新增功能 · UX, copy or accessibility improvement"
+    },
+    {
+      "name": "type/docs",
+      "color": "0075ca",
+      "description": "文档：README、使用指南、网站上的说明页缺了、错了、过时了 · Documentation"
+    },
+    {
+      "name": "type/perf",
+      "color": "5319e7",
+      "description": "性能：慢、卡、占内存或 CPU · Performance"
+    },
+    {
+      "name": "type/security",
+      "color": "9e1c23",
+      "description": "安全：漏洞或加固（漏洞先走私密报告） · Security"
+    },
+    {
+      "name": "type/test",
+      "color": "1a7f37",
+      "description": "测试：测试缺口，或时好时坏的测试 · Tests"
+    },
+    {
+      "name": "type/chore",
+      "color": "c2e0c6",
+      "description": "杂务：重构、清理、构建、CI，对用户不可见 · Refactor, cleanup, build or CI"
+    },
+    {
+      "name": "type/deps",
+      "color": "0366d6",
+      "description": "依赖更新（dependabot 自动打） · Dependency update"
+    },
+    {
+      "name": "type/question",
+      "color": "d876e3",
+      "description": "提问或讨论，还没有具体要做的事 · Question or discussion"
+    },
+    {
+      "name": "type/spike",
+      "color": "f9d0c4",
+      "description": "调研：要先试一试、查一查才能决定做不做、怎么做 · Research or spike"
+    },
+    {
+      "name": "prio/P0",
+      "color": "b60205",
+      "description": "紧急，放下手上的事先做：崩溃、丢数据、静默出错、可被利用的漏洞、线上网站挂了 · Critical: drop everything"
+    },
+    {
+      "name": "prio/P1",
+      "color": "d93f0b",
+      "description": "高，本周内：核心流程走不通；已排进这一轮的功能 · High: this week"
+    },
+    {
+      "name": "prio/P2",
+      "color": "fbca04",
+      "description": "中，下一轮：有绕过办法的缺陷、明显的体验问题、计划内的功能和文档 · Medium: next iteration"
+    },
+    {
+      "name": "prio/P3",
+      "color": "f5e6a8",
+      "description": "低，有空再做：小瑕疵、评审里的小建议、确认要做但不排期的事 · Low: when time allows"
+    },
+    {
+      "name": "status/needs-triage",
+      "color": "ededed",
+      "description": "待分拣：还没定类型或优先级。只由 issue 模板自动打；agent 自己开 issue 时不打，直接写上类型和优先级 · Awaiting triage"
+    },
+    {
+      "name": "status/needs-info",
+      "color": "ededed",
+      "description": "等补信息：缺日志、缺复现步骤、复现不出来（正文写缺什么） · Waiting for more information"
+    },
+    {
+      "name": "status/needs-decision",
+      "color": "ededed",
+      "description": "等维护者拍板 · Waiting for a maintainer decision"
+    },
+    {
+      "name": "status/blocked",
+      "color": "ededed",
+      "description": "被别的事卡住（正文写卡在哪个 issue 或外部条件） · Blocked"
+    },
+    {
+      "name": "status/in-progress",
+      "color": "ededed",
+      "description": "有人在做：打的时候留一条评论写哪台电脑、哪个会话在做；做不下去要摘掉 · Someone is working on it"
+    },
+    {
+      "name": "status/duplicate",
+      "color": "ededed",
+      "description": "重复：关闭时打，正文链到原 issue · Duplicate"
+    },
+    {
+      "name": "status/wontfix",
+      "color": "ededed",
+      "description": "不做：不修、不加、报的不是问题都用它，关闭时打，写明理由 · Will not be worked on"
+    },
+    {
+      "name": "source/review",
+      "color": "d4f4dd",
+      "description": "评审遗留：PR 评审里挂账、留到以后做的意见 · Deferred review finding"
+    },
+    {
+      "name": "source/external",
+      "color": "d4f4dd",
+      "description": "外部用户或贡献者报的、提的 · From outside the team"
+    },
+    {
+      "name": "flag/release-blocker",
+      "color": "d1006f",
+      "description": "上线前必做：下一次发版前必须关掉 · Must be fixed before the next release"
+    },
+    {
+      "name": "flag/regression",
+      "color": "f0a3c8",
+      "description": "回归：以前好的，现在坏了 · Regression"
+    },
+    {
+      "name": "flag/breaking",
+      "color": "9e1c68",
+      "description": "破坏兼容：接口、存档或命令行用法会变 · Breaking change"
+    },
+    {
+      "name": "good first issue",
+      "color": "7057ff",
+      "description": "适合新贡献者（GitHub 认这个固定名字，不加前缀） · Good for newcomers"
+    },
+    {
+      "name": "help wanted",
+      "color": "008672",
+      "description": "欢迎协助（同上） · Extra attention is needed"
+    },
+    {
+      "name": "area/ci",
+      "color": "bfd4f2",
+      "description": "CI、gates、检查脚本 · CI and checks"
+    },
+    {
+      "name": "area/ui",
+      "color": "bfd4f2",
+      "description": "界面 · User interface"
+    },
+    {
+      "name": "area/i18n",
+      "color": "bfd4f2",
+      "description": "多语言、文案翻译 · Localization"
+    },
+    {
+      "name": "platform/windows",
+      "color": "bfdadc",
+      "description": "Windows · Windows"
+    },
+    {
+      "name": "platform/macos",
+      "color": "bfdadc",
+      "description": "macOS · macOS"
+    }
+  ]
+}
