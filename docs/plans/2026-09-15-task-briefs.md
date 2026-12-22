@@ -8,7 +8,7 @@
 
 ### 你的工作目录
 
-`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\<你的任务目录>`
+`<仓库根目录>\wt\<你的任务目录>`
 这是一个 git worktree，分支已在任务书里指定。**不要 `cd` 到别的 worktree，不要动别人的分支。**
 
 ### 硬性纪律
@@ -23,14 +23,14 @@
 
 ### 环境
 
-- npm 缓存已指向 `C:\Users\lenovo\deepseekHarness\Auto-Register\.npm-cache`（跑 npm 前设 `$env:npm_config_cache` 为该路径）。
+- npm 缓存已指向 `<仓库根目录>\.npm-cache`（跑 npm 前设 `$env:npm_config_cache` 为该路径）。
 - `node_modules` 已预装。若缺失：`npm ci --ignore-scripts`。
 - 本项目在 Windows 上开发，CI 在 ubuntu 上跑。**脚本里的路径分隔符、换行符要跨平台**（用 `node:path`，不要硬编码 `\`）。
 
 ### 本地门禁（提交前必须全绿）
 
 ```powershell
-$env:npm_config_cache = "C:\Users\lenovo\deepseekHarness\Auto-Register\.npm-cache"
+$env:npm_config_cache = "<仓库根目录>\.npm-cache"
 npm run lint
 npm run typecheck
 npm test
@@ -70,7 +70,7 @@ PR 描述必须包含：**改了什么 / 为什么 / 本地门禁结果（贴输
 
 ## P1 — CI 与质量门禁
 
-- **工作目录**：`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\ci-quality-gates`
+- **工作目录**：`<仓库根目录>\wt\ci-quality-gates`
 - **分支**：`feat/ci-quality-gates`
 - **PR base**：`feat/ci-and-ux-overhaul`
 - **这是关键路径任务**：其他 6 条子支线都要等你合入后才开工，请优先完成。
@@ -180,7 +180,7 @@ PR: <url>
 
 ## P2 — 预算进度显示一致性
 
-- **工作目录**：`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\budget-progress`
+- **工作目录**：`<仓库根目录>\wt\budget-progress`
 - **分支**：`feat/budget-progress`
 - **PR base**：`feat/ci-and-ux-overhaul`
 
@@ -229,7 +229,7 @@ PR: <url>
 
 ## P3 — 首次「开始」立即轮询 + 主开关语义 + error 终态可恢复
 
-- **工作目录**：`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\start-polling`
+- **工作目录**：`<仓库根目录>\wt\start-polling`
 - **分支**：`feat/start-polling`
 - **PR base**：`feat/ci-and-ux-overhaul`
 
@@ -280,7 +280,7 @@ PR: <url>
 
 ## P4 — 操作速度（操作间隔 + 抖动）设置
 
-- **工作目录**：`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\pacing-controls`
+- **工作目录**：`<仓库根目录>\wt\pacing-controls`
 - **分支**：`feat/pacing-controls`
 - **PR base**：`feat/ci-and-ux-overhaul`
 
@@ -329,7 +329,7 @@ PR: <url>
 
 ## P5 — 邮件通知 UI 下架（后端保留、强制关闭）
 
-- **工作目录**：`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\email-sunset`
+- **工作目录**：`<仓库根目录>\wt\email-sunset`
 - **分支**：`feat/email-sunset`
 - **PR base**：`feat/ci-and-ux-overhaul`
 
@@ -367,7 +367,7 @@ PR: <url>
 
 ## P6 — Windows 一键不休眠开关
 
-- **工作目录**：`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\keep-awake`
+- **工作目录**：`<仓库根目录>\wt\keep-awake`
 - **分支**：`feat/keep-awake`
 - **PR base**：`feat/ci-and-ux-overhaul`
 
@@ -445,7 +445,7 @@ $flags = $ES_CONTINUOUS -bor $ES_SYSTEM_REQUIRED   # 不加 ES_DISPLAY_REQUIRED 
 
 ## P7 — 添加课程表单：标注必填 / 选填
 
-- **工作目录**：`C:\Users\lenovo\deepseekHarness\Auto-Register\wt\course-form-labels`
+- **工作目录**：`<仓库根目录>\wt\course-form-labels`
 - **分支**：`feat/course-form-labels`
 - **PR base**：`feat/ci-and-ux-overhaul`
 

@@ -121,7 +121,7 @@ course(s), and press **Start all**.
 
 ## Requirements
 
-- **Node.js 22+** — this also installs `npm`. Don't have Node yet? Download the
+- **Node.js 22.12+** — this also installs `npm`. Don't have Node yet? Download the
   LTS installer from the official site: **https://nodejs.org**. (Without Node
   installed, the `npm` / `npx` commands below won't exist.)
 - Playwright's Chromium browser (a one-time download — see Install).
@@ -225,7 +225,8 @@ npx playwright install chromium
 ```
 
 (If you ran `npm install` but skipped the Playwright browser download, this is
-the most common cause.)
+the most common cause. Each Playwright version needs its own Chromium, so run it
+again if this starts after you updated the app.)
 
 ## Development
 

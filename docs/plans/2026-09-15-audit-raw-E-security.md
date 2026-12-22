@@ -1,7 +1,7 @@
 # E · API 契约与安全性 — 对抗性验证后报告
 
 > 验证者：对抗性审计（逐条独立打开被引用的文件与行号复核，并用真实 `buildServer` / `Scheduler` 在本机跑复现脚本）
-> 目标仓库（只读，未改动任何文件）：`C:/Users/lenovo/deepseekHarness/Auto-Register/wt/audit`（复核前后 `git status --porcelain` 均为空；所有复现脚本写在 `%TEMP%\audit-verify\` 下）
+> 目标仓库（只读，未改动任何文件）：`<仓库根目录>/wt/audit`（复核前后 `git status --porcelain` 均为空；所有复现脚本写在 `%TEMP%\audit-verify\` 下）
 > 原始报告：`audit-findings/E-api-security.md`（8 条发现）
 > 环境：Node v24.5.0（仓库 `engines.node >= 22`）· fastify 5.8.5 · @fastify/websocket 11.2.0 · zod 3.x
 

@@ -1,7 +1,7 @@
 # A 调度器与运行时并发 — 对抗性验证后报告
 
 > 验证者：对抗性复核（对原报告每一条独立打开被引用文件与行号，重走调用路径、上游守卫与 else 分支，并核对源码注释、`docs/superpowers/` 规范/计划与测试中固化的显式设计意图）
-> 目标仓库（**只读，未改动仓库任何文件**）：`C:/Users/lenovo/deepseekHarness/Auto-Register/wt/audit`
+> 目标仓库（**只读，未改动仓库任何文件**）：`<仓库根目录>/wt/audit`
 > 原始报告：`audit-findings/A-scheduler-runtime.md`（7 条发现）
 > 结论概览：**`confirmed` 6 条 · `downgraded` 1 条 · `refuted` 0 条 · `new` 0 条**
 

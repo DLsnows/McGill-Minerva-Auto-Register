@@ -9,14 +9,17 @@
  * js-yaml (a transitive dependency, already present) is used in its default schema, so
  * `on:` stays the string `on` instead of being coerced to a boolean by YAML 1.1 rules.
  *
- * Usage: node scripts/ci/validate-workflows.mjs
+ * Usage: node scripts/ci/validate-workflows.mjs [--repo <dir>]
+ * `--repo` checks another checkout; `validate-workflows.test.mjs` uses it.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { load } from 'js-yaml';
 
-const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const { values: args } = parseArgs({ options: { repo: { type: 'string' } } });
+const REPO_ROOT = args.repo ? `${args.repo}/` : fileURLToPath(new URL('../../', import.meta.url));
 const WORKFLOW_DIR = `${REPO_ROOT}.github/workflows`;
 const DEPENDABOT = `${REPO_ROOT}.github/dependabot.yml`;
 
@@ -54,6 +57,27 @@ function validateWorkflow(file) {
   for (const [jobId, job] of Object.entries(jobs)) {
     check(job && typeof job === 'object', label, `job \`${jobId}\` is not a mapping`);
     if (!job || typeof job !== 'object') continue;
+    // Caller job of a reusable workflow (the AI review stubs): no runs-on / steps of its own.
+    // Only the central, version-pinned workflow is accepted, and `secrets: inherit` is
+    // forbidden (it would hand every repo secret to the called workflow).
+    if (typeof job.uses === 'string') {
+      check(
+        /^Synchain-oss\/ci-workflows\/\.github\/workflows\/[\w-]+\.yml@v1$/.test(job.uses),
+        label,
+        `job \`${jobId}\` \`uses\` must be Synchain-oss/ci-workflows/.github/workflows/<name>.yml@v1 (got \`${job.uses}\`)`,
+      );
+      check(
+        job.secrets !== 'inherit',
+        label,
+        `job \`${jobId}\` must pass secrets explicitly, not \`secrets: inherit\``,
+      );
+      check(
+        !('runs-on' in job) && !('steps' in job),
+        label,
+        `job \`${jobId}\` calls a reusable workflow and cannot also define runs-on/steps`,
+      );
+      continue;
+    }
     check(typeof job['runs-on'] === 'string', label, `job \`${jobId}\` is missing \`runs-on\``);
     check(Array.isArray(job.steps) && job.steps.length > 0, label, `job \`${jobId}\` has no steps`);
     for (const [i, step] of (job.steps ?? []).entries()) {
@@ -185,16 +209,21 @@ function validateDependabotGateAgreement(dependabotDoc, branchGateDoc) {
   // skipped — validating clean while re-introducing exactly the failure this guard exists to
   // prevent: the branch gate only admits `dependabot/*` into `dev`, so dependency PRs opened
   // against any other branch are born red.
+  //
+  // One exception: an entry without `target-branch` is the only way to configure *security*
+  // updates, which Dependabot always opens against the default branch. It is accepted only
+  // with `open-pull-requests-limit: 0`, so it can never open a version update there.
   let allTargetDev = entries.length > 0;
   for (const [i, entry] of entries.entries()) {
     const ecosystem = entry?.['package-ecosystem'] ?? 'unknown';
     const target = entry?.['target-branch'];
+    if (target === undefined && entry?.['open-pull-requests-limit'] === 0) continue;
     const ok = target === 'dev';
     allTargetDev &&= ok;
     check(
       ok,
       `${label} (${ecosystem} entry #${i + 1})`,
-      `every Dependabot update entry must pin \`target-branch: dev\` (got ${target === undefined ? 'nothing — Dependabot would use the default branch `prod`' : `\`${target}\``}); the branch gate only admits \`dependabot/*\` into \`dev\`, so PRs opened against any other branch are guaranteed to fail it`,
+      `every Dependabot update entry must pin \`target-branch: dev\`, or set \`open-pull-requests-limit: 0\` and no target if it only configures security updates (got ${target === undefined ? 'nothing — Dependabot would use the default branch `prod`' : `\`${target}\``}); the branch gate only admits \`dependabot/*\` into \`dev\`, so PRs opened against any other branch are guaranteed to fail it`,
     );
   }
 

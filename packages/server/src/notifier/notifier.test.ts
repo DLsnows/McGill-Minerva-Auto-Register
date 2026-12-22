@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import notifier from 'node-notifier';
 import type { LogEvent, Settings } from '@autoregister/shared';
 import { DEFAULT_SETTINGS } from '@autoregister/shared';
 import { isEmailConfigured, sendEmail } from './email';
@@ -30,5 +31,24 @@ describe('Notifier email channel (temporarily sunset)', () => {
   it('still sends email when the channel is on (code path kept for the restore)', async () => {
     await new Notifier(() => settings({ email: true })).notify(event);
     expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Notifier desktop channel', () => {
+  it('hands title, body and the sound flag to node-notifier', async () => {
+    await new Notifier(() => settings({ desktop: true, sound: false })).notify(event);
+    expect(notifier.notify).toHaveBeenCalledTimes(1);
+    expect(notifier.notify).toHaveBeenCalledWith({
+      title: expect.any(String),
+      message: expect.stringContaining('Registered COMP 551!'),
+      sound: false,
+    });
+  });
+
+  it('matches the real package: its default export has notify()', async () => {
+    // Everything above runs against the mock, which would hide a changed export.
+    // Only loads the module, so no notification pops up.
+    const real = await vi.importActual<{ default: typeof notifier }>('node-notifier');
+    expect(typeof real.default.notify).toBe('function');
   });
 });

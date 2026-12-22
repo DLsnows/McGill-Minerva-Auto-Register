@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { DEFAULT_SETTINGS } from '@autoregister/shared';
 // @ts-expect-error -- plain .mjs e2e fixture with no type declarations (see the
 // `e2e/**` block in eslint.config.mjs; there is no tsconfig project for it).
@@ -38,59 +39,33 @@ function accepts(body: Record<string, unknown>): boolean {
 }
 
 /**
- * The zod definition behind a field, across the v3 (`_def`) and v4 (`def`) shapes.
+ * The `min`/`max` a numeric field declares, or `undefined` for neither.
  *
- * zod resolves to 3.25.76 in this repo, where `.partial()` wraps every field in a
- * `ZodOptional`, so callers must unwrap before reading `typeName`.
+ * Reads zod's public API only (`instanceof`, `unwrap()`, `minValue`/`maxValue`). An
+ * earlier version walked `_def.typeName` and `_def.checks[].kind`; zod 4 renamed both,
+ * so every bound silently came back as `undefined`.
+ *
+ * `.partial()` wraps every field in a `ZodOptional`, hence the unwrapping; the other
+ * wrappers are covered so that adding e.g. a `.default()` cannot hide a bound.
  */
-function definitionOf(schema: unknown): { typeName?: string; checks?: unknown[]; shape?: unknown } {
-  const holder = schema as { _def?: Record<string, unknown>; def?: Record<string, unknown> };
-  const def = holder._def ?? holder.def;
-  if (!def) throw new Error('cannot read the schema definition — zod internals changed');
-  return def as { typeName?: string; checks?: unknown[]; shape?: unknown };
-}
-
-/** Strip `ZodOptional` / `ZodNullable` / `ZodDefault` wrappers to the real type. */
-function unwrap(schema: unknown): unknown {
-  let current = schema;
-  for (let depth = 0; depth < 10; depth++) {
-    const def = definitionOf(current);
-    const name = def.typeName ?? '';
-    if (!/Optional|Nullable|Default|Readonly|Branded|Catch/.test(name)) return current;
-    const inner = (def as { innerType?: unknown }).innerType;
-    if (inner === undefined) return current;
-    current = inner;
-  }
-  throw new Error('schema wrapper nesting too deep — zod internals changed');
-}
-
-/** The `shape` accessor for an object schema. */
-function shapeOf(schema: unknown): Record<string, unknown> {
-  const holder = schema as { shape?: unknown };
-  const shape =
-    typeof holder.shape === 'function' ? (holder.shape as () => unknown)() : holder.shape;
-  if (!shape || typeof shape !== 'object') {
-    throw new Error('cannot read the object shape — zod internals changed');
-  }
-  return shape as Record<string, unknown>;
-}
-
-/** The `min`/`max` a numeric field declares, or `undefined` for neither. */
 function numberBounds(schema: unknown): { min?: number; max?: number } {
-  const def = definitionOf(unwrap(schema));
-  if (def.typeName !== 'ZodNumber') return {};
-  const checks = def.checks;
-  if (!Array.isArray(checks)) return {};
-  const out: { min?: number; max?: number } = {};
-  for (const raw of checks) {
-    const check = raw as { kind?: string; value?: unknown };
-    if (check.kind === 'min' && typeof check.value === 'number') out.min = check.value;
-    if (check.kind === 'max' && typeof check.value === 'number') out.max = check.value;
+  let current = schema;
+  while (
+    current instanceof z.ZodOptional ||
+    current instanceof z.ZodNullable ||
+    current instanceof z.ZodDefault ||
+    current instanceof z.ZodReadonly ||
+    current instanceof z.ZodCatch
+  ) {
+    current = current.unwrap();
   }
-  return out;
+  if (!(current instanceof z.ZodNumber)) return {};
+  // zod reports a missing bound as null or as ±Infinity.
+  const finite = (n: number | null) => (n !== null && Number.isFinite(n) ? n : undefined);
+  return { min: finite(current.minValue), max: finite(current.maxValue) };
 }
 
-const SHAPE = shapeOf(settingsSchema);
+const SHAPE: Record<string, unknown> = settingsSchema.shape;
 
 /** Numeric settings the real schema pins to a lower bound, with that bound. */
 function realMinimums(): Record<string, number> {
@@ -125,13 +100,15 @@ describe('fake backend settings contract (e2e/fake-settings.mjs)', () => {
   });
 
   it('the derivation itself works (guards against a vacuous contract test)', () => {
-    // If zod's internals shift under `realMinimums()`, every bound assertion below
-    // would iterate an empty object and pass without checking anything. Pin the
-    // known floors so that failure is loud instead of silent.
+    // If `realMinimums()` / `realMaximums()` stop finding bounds (a zod upgrade, a new
+    // wrapper around the fields), every bound assertion below would iterate an empty
+    // object and pass without checking anything. Pin the known ones so that failure is
+    // loud instead of silent.
     const minimums = realMinimums();
     expect(minimums.pollIntervalMinutes).toBe(1);
     expect(minimums.registerBudget).toBe(0);
     expect(minimums.opPauseMs).toBeGreaterThanOrEqual(250);
+    expect(Object.keys(realMaximums()).sort()).toEqual(['opJitterMs', 'opPauseMs']);
   });
 
   it('every bounded field of the real schema is bounded by the fake too', () => {
