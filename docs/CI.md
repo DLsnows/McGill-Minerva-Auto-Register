@@ -344,8 +344,10 @@ Dependabot 会自己关掉它。`dependabot.yml` 只从默认分支读取，改�
 
 **根 `overrides` 不要写死版本号。** 父包的范围已经包含修复版时，直接更新锁文件
 （`npm update <包名>`），不需要 override。写死之后 Dependabot 只会改 `package.json` 里的数字，
-不会重算锁文件，PR 是绿的，装的仍是旧版。现在只剩一条 `css-what: ^8.1.0`：修复版超出了 cheerio
-声明的范围，只能这样引入；等 cheerio 自己升到 css-what 8 就删掉。
+不会重算锁文件，PR 是绿的，装的仍是旧版。现在有两条，都是因为修复版超出了上游声明的范围，只能这样引入：
+
+- `css-what: ^8.1.0`：等 cheerio 自己升到 css-what 8 就删掉。
+- `parse5: ^8.1.1`：cheerio 与 jsdom 25 都只声明 `^7`；等两者都支持 parse5 8 就删掉（jsdom 27.0.1 起已支持）。
 
 因为目标是 `dev`，这些 PR 会走 `ci.yml` + branch gate；三个 AI 评审（`claude-review.yml`、`pr-agent.yml`、`pr-agent-claude.yml`）
 由中央 workflow 直接跳过 bot 发起的 PR（不再需要 `allowed_bots`，也不会再因 bot 触发而红叉）。
