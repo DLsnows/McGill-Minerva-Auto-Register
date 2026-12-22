@@ -8,9 +8,9 @@
 | `branch-gate.yml`     | PR → `dev` / `staging` / `prod`（同上）                                               | 强制晋升链 + 拒绝 fork                                                                      |
 | `preview-e2e.yml`     | PR → `dev`，**仅 `opened`**                                                           | Playwright 对真实前端产物跑端到端验收（假后端，不连 Minerva）                               |
 | `lighthouse.yml`      | PR → `dev`，**仅 `opened`**                                                           | 对本地托管的构建产物跑 Lighthouse（默认不阻塞）                                             |
-| `claude-review.yml`   | 所有 PR（跳过 draft / fork / bot；晋升 PR 不审）                                      | Claude 评审，走 Claude 订阅（评审基础设施，勿改；中央 workflow `ci-workflows@v1`）          |
-| `pr-agent.yml`        | PR → `dev`（跳过 draft / fork / bot）                                                 | pr-agent 评审，OpenCode Go（评审基础设施，勿改；中央 workflow `ci-workflows@v1`）           |
-| `pr-agent-claude.yml` | 所有 PR（跳过 draft / fork / bot；晋升 PR 不审）                                      | pr-agent 评审，Claude Haiku 5.5（评审基础设施，勿改；中央 workflow `ci-workflows@v1`）      |
+| `claude-review.yml`   | 所有 PR（跳过 draft / fork / bot；晋升 PR 不审）                                      | Claude 评审，走 Claude 订阅（评审基础设施，勿改；中央 workflow `ci-workflows@v2`）          |
+| `pr-agent.yml`        | PR → `dev`（跳过 draft / fork / bot）                                                 | pr-agent 评审，OpenCode Go（评审基础设施，勿改；中央 workflow `ci-workflows@v2`）           |
+| `pr-agent-claude.yml` | 所有 PR（跳过 draft / fork / bot；晋升 PR 不审）                                      | pr-agent 评审，Claude Haiku 5.5（评审基础设施，勿改；中央 workflow `ci-workflows@v2`）      |
 | `deepseek-review.yml` | 仅手动 `workflow_dispatch`                                                            | Claude 订阅额度用完时的应急评审（OpenCode Go，按量计费），Actions 页填 PR 号                |
 
 `pr-agent-claude.yml` 是维护者决定加的第二路 pr-agent：Claude Haiku 5.5（`reasoning_effort: xhigh`），
