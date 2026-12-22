@@ -336,6 +336,9 @@ commit 前缀 `build(deps)`。
 - 所有安全更新合成一个 PR，不再一条告警一个。
 - `open-pull-requests-limit: 0` 保证它不会对 `prod` 开版本更新（安全更新不受这个上限约束）。
 
+两个条目都显式写了 `labels: [type/deps, prio/P3]`，否则 Dependabot 会打默认的 `dependencies`、
+`javascript`，它们不在 `.github/labels.json` 的词表里。安全更新的 `prio/P3` 只是起点，分拣时按严重程度调高。
+
 处理办法：不要合并那个 PR，在 `feat/*` 分支里做同样的升级，合进 `dev`。`prod` 晋升后
 Dependabot 会自己关掉它。`dependabot.yml` 只从默认分支读取，改动也要等晋升到 `prod` 才生效。
 
