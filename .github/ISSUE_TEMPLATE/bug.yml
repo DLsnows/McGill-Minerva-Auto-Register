@@ -1,0 +1,33 @@
+name: 缺陷报告 / Bug report
+description: 报告错误的行为或显示 / Report incorrect behavior or display
+labels: [type/bug, status/needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请不要贴学号、登录信息、Cookie，也不要贴 Minerva 页面的内容或截图。
+
+        Do not include your student ID, sign-in details, cookies, or the content or screenshots of Minerva pages.
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际发生了什么？ / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期是什么？ / What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 版本与环境 / Version and environment
+      description: 填写操作系统、Node.js 版本，以及下载日期或 commit。 / Include the OS, the Node.js version, and the download date or commit.

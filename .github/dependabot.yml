@@ -14,6 +14,9 @@ updates:
     target-branch: dev
     schedule:
       interval: weekly
+    # Setting `labels` replaces Dependabot's defaults (`dependencies`, `javascript`), which
+    # are not in .github/labels.json. Every entry needs it.
+    labels: [type/deps, prio/P3]
     open-pull-requests-limit: 3
     commit-message:
       prefix: build(deps)
@@ -44,6 +47,8 @@ updates:
       interval: weekly
     # No version updates against `prod`. Security updates are not subject to this limit.
     open-pull-requests-limit: 0
+    # Default priority only: raise it by severity when triaging.
+    labels: [type/deps, prio/P3]
     commit-message:
       prefix: build(deps)
     groups:
