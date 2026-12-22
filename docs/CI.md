@@ -31,17 +31,17 @@
 
 > **子支线的 PR 跑什么？答案是：只有 `claude-review.yml` 与 `pr-agent-claude.yml` 两个 AI 评审（`pr-agent.yml` 只跑 base=`dev`），
 > 除此之外没有任何 CI。** 这不是漏配，是策略：`ci.yml` / `branch-gate.yml` / `preview-e2e.yml` /
-> `lighthouse.yml` 的 `on.pull_request.branches` 都**不包含** `feat/**`（GitHub 的 `branches`
+> `lighthouse.yml` 的 `on.pull_request.branches` 都**不包含** `feat/**` / `feature/**`（GitHub 的 `branches`
 > 过滤器只能列出具体分支名，无法表达 "base 不是长期分支"），所以子支线 PR 上这四个 workflow
 > 根本不启动。质量由**本地 `npm run gates`** 保证，最终把关点是集成 PR → `dev`。
 
-**为什么子支线 PR 不跑全量 CI**：子任务分支的 PR base 是集成分支（例如 `feat/ci-and-ux-overhaul`），
+**为什么子支线 PR 不跑全量 CI**：子任务分支的 PR base 是集成分支（`feature/<name>`，每个功能一条），
 按设计它们只是"可以合的中间态"，真正的把关点是集成 PR → `dev`。如果每条子支线 PR 都跑一遍
 全量矩阵 + Playwright + Lighthouse，成本会随支线数量线性增长，而收益几乎为零——过几分钟集成分支
 变了，子支线还得重跑。因此：
 
 - **子支线本地跑 `npm run gates`**（等价于 `ci.yml` 的前 5 项检查，跑在工作区而不是推送的 commit 上）。
-- 集成 PR（`feat/<integration>` → `dev`）会拿到完整的 CI + branch gate + preview e2e + Lighthouse。
+- 集成 PR（`feature/<name>` → `dev`）会拿到完整的 CI + branch gate + preview e2e + Lighthouse。
 
 ## 本地怎么跑
 
