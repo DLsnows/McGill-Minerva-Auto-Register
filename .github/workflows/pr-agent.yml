@@ -19,7 +19,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@v1
+    uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@v2
     with:
       provider: opencode-go
       # 同一个 PR 上还有 pr-agent-claude 那一路。持久模式会改「最新一条带 pr-agent 标记的评论」，不管是哪一路写的，

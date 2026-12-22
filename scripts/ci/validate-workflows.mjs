@@ -62,9 +62,9 @@ function validateWorkflow(file) {
     // forbidden (it would hand every repo secret to the called workflow).
     if (typeof job.uses === 'string') {
       check(
-        /^Synchain-oss\/ci-workflows\/\.github\/workflows\/[\w-]+\.yml@v1$/.test(job.uses),
+        /^Synchain-oss\/ci-workflows\/\.github\/workflows\/[\w-]+\.yml@v2$/.test(job.uses),
         label,
-        `job \`${jobId}\` \`uses\` must be Synchain-oss/ci-workflows/.github/workflows/<name>.yml@v1 (got \`${job.uses}\`)`,
+        `job \`${jobId}\` \`uses\` must be Synchain-oss/ci-workflows/.github/workflows/<name>.yml@v2 (got \`${job.uses}\`)`,
       );
       check(
         job.secrets !== 'inherit',

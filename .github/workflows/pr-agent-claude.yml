@@ -11,7 +11,7 @@ name: PR Agent (Claude Haiku 5.5)
 # persistent_comments: false：持久模式会改「最新一条带 pr-agent 标记的评论」，不管是哪一路写的，每次 push 也会原地改写；
 # 这里每次 push 发新评论，两路互不覆盖。
 # 触发器不写 `branches:`，让所有 base 都能触发；pr-agent.yml 仍只在 PR → dev 上跑。
-# 引用 `@v1` 与 pr-agent.yml 一致（scripts/ci/validate-workflows.mjs 只接受 `@v1`）；
+# 引用 `@v2` 与 pr-agent.yml 一致（scripts/ci/validate-workflows.mjs 只接受 `@v2`）；
 # reasoning_effort: xhigh 需要中央 workflow v1.3.4 及以上。
 # 需要 secret：CLAUDE_API_KEY_FOR_PR_REVIEW。
 
@@ -27,7 +27,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@v1
+    uses: Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@v2
     with:
       provider: anthropic
       reasoning_effort: xhigh
