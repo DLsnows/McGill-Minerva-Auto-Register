@@ -7,17 +7,22 @@
 ```
 dev ──┬─────────────────────────────────────────────────►  (长期)
       │
-      └─ feat/<integration>            ← 集成分支，唯一的 dev-PR 来源
-             ▲   ▲   ▲
-             │   │   └── feat/<task-c>
-             │   └────── feat/<task-b>
-             └────────── feat/<task-a>
+      ├─ feature/<name-a>              ← 集成分支：每个功能一条，可以几条并行
+      │      ▲   ▲
+      │      │   └────── feat/<slug-2>
+      │      └────────── feat/<slug-1>
+      ├─ feature/<name-b>
+      └─ feat/<slug>                   ← 不属于某个功能的改动，直接提 PR 到 dev
 prod  ← 由维护者从 dev/staging 晋升
 ```
 
 - `dev` / `staging` / `prod` 是长期分支，**只能由维护者推动**。
-- 功能改动一律开 `feat/<name>` 分支。
-- 子任务分支的 PR base 是集成分支，**不是** `dev`。
+- 每个功能从最新的 `dev` 新开一条集成分支 `feature/<name>`。几个功能可以同时各有一条，不设长期共用的集成分支。
+- 子任务在 `feat/<slug>` 上做：从所属的 `feature/<name>` 拉出，PR base 也是这条集成分支，**不是** `dev`。
+- 不属于某个功能的改动，`feat/<slug>` 可以直接从 `dev` 拉出、提 PR 到 `dev`。
+- 子任务 PR（`feat/*` → `feature/<name>`）在本地门禁全过、所有评论处理完、`claude-review` 在最新提交上成功跑完后可以合并，
+  智能体也可以合。集成分支没有分支保护，GitHub 不会拦，合并前自己确认。
+- 合并到 `dev` / `staging` / `prod`、打 tag、改仓库设置，只由维护者做。
 
 ## 绝对不要做的事
 
