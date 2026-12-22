@@ -98,7 +98,7 @@
     {
       "name": "status/in-progress",
       "color": "ededed",
-      "description": "有人在做：打的时候留一条评论写哪台电脑、哪个会话在做；做不下去要摘掉 · Someone is working on it"
+      "description": "有人在做：打的时候留一条评论写明分支或 PR；做不下去要摘掉 · Someone is working on it"
     },
     {
       "name": "status/duplicate",
