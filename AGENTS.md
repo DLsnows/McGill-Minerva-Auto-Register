@@ -21,7 +21,8 @@ prod  ← 由维护者从 dev/staging 晋升
 - 子任务在 `feat/<slug>` 上做：从所属的 `feature/<name>` 拉出，PR base 也是这条集成分支，**不是** `dev`。
 - 不属于某个功能的改动，`feat/<slug>` 可以直接从 `dev` 拉出、提 PR 到 `dev`。
 - 子任务 PR（`feat/*` → `feature/<name>`）在本地门禁全过、所有评论处理完、`claude-review` 在最新提交上成功跑完后可以合并，
-  智能体也可以合。集成分支没有分支保护，GitHub 不会拦，合并前自己确认。
+  智能体也可以合。`claude-review` 被跳过（skipped）不算成功；先等 `pr-agent-claude` 也跑完，再确认评论都已处理。
+  集成分支没有分支保护，GitHub 不会拦，合并前自己确认。
 - 合并到 `dev` / `staging` / `prod`、打 tag、改仓库设置，只由维护者做。
 
 ## 绝对不要做的事
