@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Regression test for the Dependabot rules in `scripts/ci/validate-workflows.mjs`.
+ * Regression test for the Dependabot rules and the shared review workflow version in
+ * `scripts/ci/validate-workflows.mjs`.
  *
  * An npm entry without `target-branch` is allowed only when it is limited to security updates
  * (`open-pull-requests-limit: 0`). Widening that exception by accident would be silent: the
@@ -66,3 +67,29 @@ if (failed) {
   process.exit(1);
 }
 console.log(`[test-ci-scripts] ${CASES.length}/${CASES.length} Dependabot case(s) passed`);
+
+// The committed callers use `@v2` and pass above. Any other ref must be rejected: `v1` does not
+// get security fixes any more.
+const WRONG_REFS = ['v1', 'v2.2.0', 'main'];
+console.log('[test-ci-scripts] shared review workflow version in validate-workflows');
+for (const ref of WRONG_REFS) {
+  const repo = mkdtempSync(join(tmpdir(), 'validate-workflows-'));
+  try {
+    cpSync(join(REPO_ROOT, '.github'), join(repo, '.github'), { recursive: true });
+    const file = join(repo, '.github/workflows/claude-review.yml');
+    const text = readFileSync(file, 'utf8');
+    writeFileSync(file, text.replace(/(\/claude-review\.yml)@\S+/, `$1@${ref}`));
+    const run = spawnSync(process.execPath, [SCRIPT, '--repo', repo], { encoding: 'utf8' });
+    const ok = run.status === 1 && run.stderr.includes(`claude-review.yml@${ref}\`)`);
+    if (!ok) failed += 1;
+    console.log(`  ${ok ? '✓' : '✗'} must fail — @${ref}`);
+    if (!ok) console.error(`      exit ${run.status}: ${(run.stderr || run.stdout).trim()}`);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+}
+
+if (failed) {
+  console.error(`[test-ci-scripts] ${failed}/${WRONG_REFS.length} version case(s) failed`);
+  process.exit(1);
+}
